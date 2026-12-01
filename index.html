@@ -781,7 +781,7 @@ function homeHTML(cat) {
 
 function voyageHTML() {
   return `<div class="page">
-    <div class="vmap"><div id="map" role="img" aria-label="Map"></div><span class="map-note">${t("routeNote")}</span><span class="map-coords" data-v="pos" data-fallback=""></span><button class="recenter" id="recenter" aria-label="${esc(t("recenter"))}"><span class="ms">my_location</span></button></div>
+    <div class="vmap"><div id="map" role="img" aria-label="Map"></div><span class="map-coords" data-v="pos" data-fallback=""></span><button class="recenter" id="recenter" aria-label="${esc(t("recenter"))}"><span class="ms">my_location</span></button></div>
     <div class="sheet">
       <div class="card leg">
         <div class="vc-top"><span>${t("progress")}</span><span class="sp"></span><span class="pct" data-v="progressPct" data-fallback=""></span></div>
@@ -862,10 +862,6 @@ function initMap() {
   L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { subdomains: "abcd", maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright">OSM</a> © <a href="https://carto.com/attributions">CARTO</a>' }).addTo(m);
   for (let la = 56; la <= 67; la++) L.polyline([[la, -20], [la, 14]], { color: "#78dcff", weight: .6, opacity: .16, interactive: false }).addTo(m);
   for (let lo = -20; lo <= 14; lo += 2) L.polyline([[55, lo], [68, lo]], { color: "#78dcff", weight: .6, opacity: .16, interactive: false }).addTo(m);
-  L.polyline(ROUTE.map(p => [p[0], p[1]]), { color: "#fff", weight: 1.5, opacity: .22, dashArray: "4 10" }).addTo(m);
-  Object.entries(PORTS).forEach(([k, p]) => L.circleMarker([p.lat, p.lon], { radius: 5, color: "#FCB900", weight: 2, fillColor: "#002836", fillOpacity: 1 }).bindTooltip(p.name, { permanent: true, direction: k === "hirtshals" ? "left" : "right", className: "port-lbl", offset: [k === "hirtshals" ? -8 : 8, 0] }).addTo(m));
-  m._done = L.polyline([], { color: "#FCB900", weight: 3, opacity: .9 }).addTo(m);
-  m._ahead = L.polyline([], { color: "#3fe0ff", weight: 3, opacity: .85, dashArray: "8 8" }).addTo(m);
   m.on("dragstart zoomstart", e => { if (!m._auto) S.mapUser = true; });
   S.map = m; S.mapUser = false;
   $("#recenter").addEventListener("click", () => { S.mapUser = false; const d = derive(); if (d) updateMap(d, true); });
@@ -875,12 +871,15 @@ function updateMap(d, force) {
   const m = S.map, pos = [d.lat, d.lon];
   if (!m._ship) m._ship = L.marker(pos, { icon: shipIcon(d.course), zIndexOffset: 1000, keyboard: false }).addTo(m);
   else { m._ship.setLatLng(pos); m._ship.setIcon(shipIcon(d.course)); }
-  m._done.setLatLngs(d.inPort ? [] : (d.traveled || []));
-  m._ahead.setLatLngs(d.inPort ? [] : (d.ahead || []));
+  const dest = d.inPort ? null : d.dest;
+  if (dest) {
+    if (!m._dest) m._dest = L.circleMarker([dest.lat, dest.lon], { radius: 7, color: "#FCB900", weight: 3, fillColor: "#002836", fillOpacity: 1 }).bindTooltip(dest.name, { permanent: true, direction: "top", className: "port-lbl", offset: [0, -8] }).addTo(m);
+    else { m._dest.setLatLng([dest.lat, dest.lon]); m._dest.setTooltipContent(dest.name); }
+  } else if (m._dest) { m.removeLayer(m._dest); m._dest = null; }
   if (S.mapUser && !force) return;
   m._auto = true;
-  if (d.inPort || !d.ahead) m.setView(pos, d.inPort ? 13 : 7, { animate: !!force });
-  else m.fitBounds(L.latLngBounds(d.ahead.concat([pos])), { padding: [36, 36], maxZoom: 9, animate: !!force });
+  if (!dest) m.setView(pos, d.inPort ? 13 : 7, { animate: !!force });
+  else m.fitBounds(L.latLngBounds([pos, [dest.lat, dest.lon]]), { padding: [50, 50], maxZoom: 9, animate: !!force });
   setTimeout(() => m._auto = false, 400);
 }
 

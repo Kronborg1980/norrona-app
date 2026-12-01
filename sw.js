@@ -1,6 +1,6 @@
 /* Norröna Onboard – offline support for patchy ship Wi-Fi.
    Bump VERSION whenever index.html changes to roll out a fresh shell. */
-const VERSION = "norrona-v2.1.0";
+const VERSION = "norrona-v2.1.1";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 const SHELL_CACHE = VERSION + "-shell", RUNTIME = VERSION + "-runtime";
 
