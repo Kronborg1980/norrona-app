@@ -1,187 +1,754 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Norröna Manager</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <style>
-        /* Smyril Premium Dark Theme */
-        body { font-family: 'Outfit', sans-serif; background-color: #002836; color: #e2e8f0; height: 100vh; overflow: hidden; }
-        .custom-scroll::-webkit-scrollbar { width: 6px; }
-        .custom-scroll::-webkit-scrollbar-track { background: #001e29; }
-        .custom-scroll::-webkit-scrollbar-thumb { background: #5B7581; border-radius: 10px; }
-        
-        .input-field {
-            width: 100%; background: #003547; border: 1px solid #004A59; color: white; 
-            padding: 0.6rem 1rem; border-radius: 0.5rem; font-size: 0.9rem; transition: 0.2s;
-        }
-        .input-field:focus { outline: none; border-color: #FCB900; ring: 1px solid #FCB900; }
-        
-        .section-label { text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.7rem; color: #94a3b8; font-weight: 700; margin-bottom: 0.5rem; }
-        
-        .sidebar-item { cursor: pointer; transition: 0.2s; border-left: 3px solid transparent; }
-        .sidebar-item.active { background: #003547; border-left-color: #FCB900; color: #FCB900; font-weight: 600; }
-        .sidebar-item:hover:not(.active) { background: #003547; opacity: 0.8; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Norröna Onboard · Manager</title>
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block">
+<style>
+:root{--ink:#001720;--deep:#002836;--panel:#022f3e;--panel-2:#033a4c;--line:rgba(255,255,255,.1);--line-2:rgba(255,255,255,.18);--gold:#FCB900;--cyan:#3fe0ff;--red:#ff5d7a;--green:#3ddc97;--text:#e9f3f6;--muted:#8fb0bb;--faint:#5f8592;--r:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Outfit,system-ui,sans-serif;background:radial-gradient(100% 70% at 70% -10%,#00485a 0%,var(--deep) 45%,var(--ink) 100%) fixed;color:var(--text);-webkit-font-smoothing:antialiased;font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:inherit}
+.ms{font-family:"Material Symbols Rounded";font-size:20px;line-height:1;display:inline-block;font-feature-settings:"liga";-webkit-font-feature-settings:"liga";white-space:nowrap;user-select:none;font-variation-settings:"FILL" 0,"wght" 400;vertical-align:middle;flex-shrink:0}
+.ms.fill{font-variation-settings:"FILL" 1,"wght" 500}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
 
-        .item-body { display: none; }
-        .item-header.open + .item-body { display: block; animation: slideDown 0.2s ease-out; }
-        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+/* Inputs */
+.in{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--line-2);border-radius:10px;padding:9px 12px;color:#fff;transition:border-color .15s,background .15s;min-width:0}
+.in:hover{border-color:rgba(255,255,255,.28)}
+.in:focus{outline:none;border-color:var(--gold);background:rgba(0,0,0,.35)}
+.in::placeholder{color:var(--faint)}
+textarea.in{resize:vertical;min-height:80px;line-height:1.5}
+select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 55%,calc(100% - 11px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+select.in option{background:#022f3e}
+.in.tr-mode{border-color:rgba(63,224,255,.35);background:rgba(63,224,255,.05)}
+.lbl{display:flex;align-items:center;gap:6px;font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.lbl .tr-flag{color:var(--cyan);font-size:.62rem;letter-spacing:.05em}
+.hint{font-size:.78rem;color:var(--faint);margin-top:6px;line-height:1.45}
+.row{display:flex;gap:10px;align-items:center}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:2fr 1fr 1fr}
+@media (max-width:760px){.g2,.g3{grid-template-columns:1fr}}
 
-        .btn { display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 600; transition: 0.2s; }
-        .btn-primary { background: #FCB900; color: #002836; }
-        .btn-primary:hover { background: #e5a800; }
-        .btn-danger { background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2); }
-        .btn-ghost { background: #004A59; color: #cbd5e1; }
-        .btn-ghost:hover { background: #005f73; color: white; }
-    </style>
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 15px;border-radius:10px;font-weight:600;font-size:.88rem;transition:background .15s,transform .1s,opacity .15s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-gold{background:var(--gold);color:#002836;box-shadow:0 6px 18px -6px rgba(252,185,0,.6)}
+.btn-gold:hover:not(:disabled){background:#ffc928}
+.btn-ghost{background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.btn-ghost:hover:not(:disabled){background:rgba(255,255,255,.12)}
+.btn-danger{color:var(--red);background:rgba(255,93,122,.08);border:1px solid rgba(255,93,122,.25)}
+.btn-danger:hover{background:rgba(255,93,122,.16)}
+.btn-sm{height:30px;padding:0 10px;font-size:.78rem;border-radius:8px}
+.ib{width:32px;height:32px;border-radius:8px;display:inline-grid;place-items:center;color:var(--muted);transition:.15s}
+.ib:hover{background:rgba(255,255,255,.08);color:#fff}
+.ib.del:hover{color:var(--red);background:rgba(255,93,122,.1)}
+.ib .ms{font-size:18px}
+.link-btn{color:var(--gold);font-weight:700;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;display:inline-flex;align-items:center;gap:3px}
+.link-btn:hover{color:#ffd24d}
+
+/* Login */
+#login{position:fixed;inset:0;display:grid;place-items:center;padding:20px;z-index:50}
+.login-card{width:100%;max-width:440px;padding:34px;border-radius:24px;background:rgba(2,47,62,.85);backdrop-filter:blur(20px);border:1px solid var(--line-2);box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+.login-card .logo{width:72px;height:72px;margin:0 auto 14px;display:block;border-radius:50%;box-shadow:0 0 0 3px rgba(252,185,0,.35)}
+.login-card h1{text-align:center;font-size:1.5rem;font-weight:700;letter-spacing:-.02em}
+.login-card .sub{text-align:center;color:var(--muted);margin:4px 0 26px}
+.login-card .grid{gap:16px}
+.check{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:.85rem;cursor:pointer}
+.check input{width:16px;height:16px;accent-color:var(--gold)}
+.err{color:var(--red);font-size:.82rem;min-height:1.2em;text-align:center}
+details.help{margin-top:18px;font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+details.help summary{cursor:pointer;color:var(--text);font-weight:600}
+details.help ol{margin:10px 0 0 18px;line-height:1.7}
+
+/* App layout */
+#app{display:grid;grid-template-columns:250px minmax(0,1fr) auto;height:100vh}
+aside{background:rgba(0,23,32,.7);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.brand{display:flex;align-items:center;gap:10px;padding:18px;border-bottom:1px solid var(--line)}
+.brand img{width:34px;height:34px;border-radius:50%}
+.brand b{display:block;font-size:.95rem}
+.brand small{color:var(--faint);font-size:.72rem}
+.side-list{flex:1;overflow:auto;padding:10px}
+.side-sec{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:700;padding:14px 10px 6px}
+.side-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:10px;color:var(--muted);text-align:left;position:relative}
+.side-item:hover{background:rgba(255,255,255,.05);color:#fff}
+.side-item.on{background:rgba(252,185,0,.1);color:var(--gold)}
+.side-item .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.side-item .type{font-size:.62rem;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.07);color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
+.side-item.hid .t{text-decoration:line-through;opacity:.6}
+.side-foot{padding:12px;border-top:1px solid var(--line);display:grid;gap:8px}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.top{display:flex;align-items:center;gap:10px;padding:12px 22px;border-bottom:1px solid var(--line);background:rgba(0,40,54,.6);backdrop-filter:blur(14px)}
+.top h2{font-size:1.15rem;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dirty{display:none;align-items:center;gap:6px;font-size:.75rem;color:var(--gold);font-weight:600}
+body.is-dirty .dirty{display:inline-flex}
+.dirty i{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.seg{display:inline-flex;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{height:30px;padding:0 11px;border-radius:7px;font-size:.78rem;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+.seg button.on{background:var(--panel-2);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.seg button.on.tr{color:var(--cyan)}
+.editor{flex:1;overflow:auto;padding:24px 22px 120px}
+.wrap{max-width:900px;margin:0 auto}
+.tr-banner{display:flex;gap:10px;align-items:center;padding:11px 14px;margin-bottom:18px;border-radius:12px;background:rgba(63,224,255,.08);border:1px solid rgba(63,224,255,.25);color:#bdf3ff;font-size:.85rem}
+
+/* Panels */
+.panel{background:rgba(2,47,62,.75);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.panel-h{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.panel-h h3{font-size:1rem;font-weight:600;flex:1;display:flex;align-items:center;gap:8px}
+.panel-h h3 .ms{color:var(--muted)}
+.sub-panel{background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:12px;padding:14px}
+.sub-panel.gold{background:rgba(252,185,0,.05);border-color:rgba(252,185,0,.22)}
+.sub-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.list-row{display:flex;gap:8px;align-items:flex-start}
+.list-row+.list-row{margin-top:8px}
+.list-row .grow{flex:1;min-width:0;display:grid;gap:6px}
+.list-row .ctrls{display:flex;gap:0}
+.menu-row{padding:10px;border-radius:10px;background:rgba(0,0,0,.15);border:1px solid var(--line)}
+.empty-row{font-size:.8rem;color:var(--faint);padding:6px 2px}
+.icon-prev{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:rgba(252,185,0,.12);color:var(--gold);flex-shrink:0}
+.quick-icons{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.quick-icons button{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--muted);border:1px solid var(--line)}
+.quick-icons button:hover,.quick-icons button.on{color:var(--gold);border-color:rgba(252,185,0,.4);background:rgba(252,185,0,.08)}
+.toggle{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:.86rem;color:var(--muted)}
+.toggle input{appearance:none;width:38px;height:22px;border-radius:22px;background:rgba(255,255,255,.15);position:relative;transition:.2s;cursor:pointer;flex-shrink:0}
+.toggle input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.toggle input:checked{background:var(--gold)}
+.toggle input:checked::after{left:19px;background:#002836}
+
+/* Item cards */
+.item{background:rgba(2,47,62,.75);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden;transition:border-color .2s}
+.item:hover{border-color:var(--line-2)}
+.item.open{border-color:rgba(252,185,0,.35)}
+.item-h{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;user-select:none}
+.item-h .thumb{width:52px;height:52px;border-radius:10px;object-fit:cover;background:rgba(0,0,0,.3);flex-shrink:0;display:grid;place-items:center;color:var(--faint)}
+.item-h .meta{flex:1;min-width:0}
+.item-h b{display:block;font-size:1rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-h small{display:block;color:var(--faint);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.item-h .chev{transition:transform .2s;color:var(--faint)}
+.item.open .chev{transform:rotate(180deg)}
+.item.hid .meta b{opacity:.55}
+.pill{font-size:.64rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--muted)}
+.pill.warn{background:rgba(252,185,0,.12);color:var(--gold)}
+.item-b{display:none;padding:4px 16px 18px;border-top:1px solid var(--line)}
+.item.open .item-b{display:block;animation:fd .2s ease}
+@keyframes fd{from{opacity:0;transform:translateY(-6px)}}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+@media (max-width:1100px){.cols{grid-template-columns:1fr}}
+.cols>div{display:grid;gap:14px;align-content:start}
+.add-big{width:100%;padding:16px;border:2px dashed var(--line-2);border-radius:16px;color:var(--muted);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+.add-big:hover{border-color:var(--gold);color:var(--gold)}
+
+/* Gallery */
+.gal{display:flex;flex-wrap:wrap;gap:10px}
+.gal .im{position:relative;width:104px;height:78px;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.35);border:1px solid var(--line)}
+.gal .im img{width:100%;height:100%;object-fit:cover}
+.gal .im .ov{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding:4px;background:linear-gradient(to top,rgba(0,0,0,.75),transparent 60%);opacity:0;transition:.15s}
+.gal .im:hover .ov,.gal .im:focus-within .ov{opacity:1}
+.gal .im .ov button{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:rgba(0,0,0,.5);color:#fff}
+.gal .im .ov button .ms{font-size:16px}
+.gal .im .badge{position:absolute;top:4px;left:4px;font-size:.58rem;font-weight:700;padding:1px 5px;border-radius:5px;background:var(--gold);color:#002836;text-transform:uppercase}
+.gal .im .pend{position:absolute;top:4px;right:4px;font-size:.58rem;font-weight:700;padding:1px 5px;border-radius:5px;background:var(--cyan);color:#002836}
+.gal .add{width:104px;height:78px;border-radius:10px;border:1.5px dashed var(--line-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:.72rem;font-weight:600;cursor:pointer;transition:.15s}
+.gal .add:hover{border-color:var(--gold);color:var(--gold)}
+.gal .add input{display:none}
+
+/* Preview */
+.preview{width:420px;border-left:1px solid var(--line);background:rgba(0,23,32,.55);display:flex;flex-direction:column;align-items:center;padding:18px 0;min-height:0}
+.preview-h{display:flex;align-items:center;gap:8px;width:100%;padding:0 18px 14px;color:var(--muted);font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.preview-h .sp{flex:1}
+.phone{width:375px;flex:1;max-height:812px;border-radius:44px;padding:10px;background:#0b0f12;box-shadow:0 0 0 2px #2a3338,0 30px 60px -20px rgba(0,0,0,.9);position:relative}
+.phone iframe{width:100%;height:100%;border:0;border-radius:36px;background:#001c26}
+body.no-preview .preview{display:none}
+@media (max-width:1280px){body:not(.force-preview) .preview{display:none}}
+@media (max-width:860px){#app{grid-template-columns:1fr}aside{display:none}body.side-open aside{display:flex;position:fixed;inset:0 20% 0 0;z-index:40}}
+.mob-only{display:none}
+@media (max-width:860px){.mob-only{display:inline-grid}}
+
+/* Toast & dialog */
+#toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:100;display:grid;gap:8px;justify-items:center}
+.toast{display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:12px;background:#fff;color:#002836;font-weight:600;box-shadow:0 14px 40px rgba(0,0,0,.45);animation:tin .25s ease}
+.toast.err{background:var(--red);color:#fff}
+.toast.ok .ms{color:#14a46c}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}}
+.spin{animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+kbd{font-family:inherit;font-size:.7rem;padding:1px 5px;border-radius:4px;border:1px solid var(--line-2);color:var(--muted)}
+</style>
 </head>
 <body>
-    <div id="notification" class="fixed top-5 right-5 bg-green-500 text-white px-6 py-4 rounded-lg shadow-2xl transform translate-y-[-150%] transition-transform duration-300 z-50 flex items-center gap-3">
-        <span class="material-icons">check_circle</span><span id="notification-message">Saved successfully!</span>
-    </div>
 
-    <div id="pat-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900 bg-[url('https://images.unsplash.com/photo-1500043357865-264791028e04?auto=format&fit=crop&q=80&w=2000')] bg-cover">
-        <div class="absolute inset-0 bg-slate-900/90 backdrop-blur-sm"></div>
-        <div class="relative bg-[#002836] p-8 rounded-2xl shadow-2xl w-full max-w-md border border-[#004A59]">
-            <div class="text-center mb-8">
-                <img src="https://www.smyrilline.com/wp-content/themes/lunnar-smyrilline/images/logo.svg" class="h-12 mx-auto mb-4 opacity-90">
-                <h2 class="text-2xl font-bold text-white">Admin Login</h2>
-            </div>
-            <div class="space-y-5">
-                <div><label class="section-label">Repository</label><input type="text" id="repo-name" class="input-field" value="Kronborg1980/norrona-app"></div>
-                <div><label class="section-label">Access Token (PAT)</label><input type="password" id="pat-input" class="input-field" placeholder="ghp_..."></div>
-                <button id="connect-btn" class="btn btn-primary w-full py-3 text-lg"><span class="material-icons">login</span> Access Dashboard</button>
-                <p id="connect-error" class="text-red-400 text-xs text-center h-4"></p>
-            </div>
+<!-- LOGIN -->
+<section id="login">
+  <form class="login-card" id="login-form" autocomplete="off">
+    <img class="logo" src="icons/icon-192.png" alt="">
+    <h1>Norröna Onboard</h1>
+    <p class="sub">Content manager</p>
+    <div class="grid">
+      <div class="grid g2" style="grid-template-columns:2fr 1fr">
+        <div><label class="lbl" for="repo">Repository</label><input class="in" id="repo" value="Kronborg1980/norrona-app" spellcheck="false"></div>
+        <div><label class="lbl" for="branch">Branch</label><input class="in" id="branch" value="main" spellcheck="false"></div>
+      </div>
+      <div><label class="lbl" for="token">GitHub access token</label><input class="in" id="token" type="password" placeholder="github_pat_…" spellcheck="false" autocomplete="off"></div>
+      <label class="check"><input type="checkbox" id="remember"> Remember on this device</label>
+      <button class="btn btn-gold" id="login-btn" style="height:46px;font-size:1rem" type="submit"><span class="ms">login</span>Open manager</button>
+      <p class="err" id="login-err"></p>
+    </div>
+    <details class="help">
+      <summary>How do I get a token?</summary>
+      <ol>
+        <li>GitHub → Settings → Developer settings → <b>Fine-grained tokens</b> → Generate new token.</li>
+        <li>Repository access: <b>Only select repositories</b> → <code>norrona-app</code>.</li>
+        <li>Permissions → Repository → <b>Contents: Read and write</b>. Nothing else.</li>
+        <li>Set an expiry (e.g. 90 days) and paste the token here.</li>
+      </ol>
+      <p class="hint">The token never leaves your browser except to talk directly to api.github.com. Without "Remember", it's forgotten when you close the tab.</p>
+    </details>
+  </form>
+</section>
+
+<!-- APP -->
+<div id="app" hidden>
+  <aside>
+    <div class="brand"><img src="icons/icon-192.png" alt=""><div><b>Norröna Onboard</b><small id="repo-label"></small></div></div>
+    <div class="side-list" id="side"></div>
+    <div class="side-foot">
+      <button class="btn btn-ghost" data-act="add-tab"><span class="ms">add</span>New tab</button>
+      <div class="row" style="justify-content:space-between">
+        <a class="btn btn-ghost btn-sm" href="./" target="_blank" rel="noopener"><span class="ms" style="font-size:16px">open_in_new</span>View site</a>
+        <button class="btn btn-ghost btn-sm" data-act="logout"><span class="ms" style="font-size:16px">logout</span>Log out</button>
+      </div>
+    </div>
+  </aside>
+  <main>
+    <div class="top">
+      <button class="ib mob-only" data-act="side"><span class="ms">menu</span></button>
+      <h2 id="title">…</h2>
+      <span class="dirty"><i></i>Unsaved</span>
+      <div class="seg" id="lang-seg" title="Content language"></div>
+      <button class="ib" data-act="undo" title="Undo (Ctrl+Z)" id="undo-btn"><span class="ms">undo</span></button>
+      <button class="ib" data-act="preview" title="Toggle preview"><span class="ms">smartphone</span></button>
+      <button class="btn btn-ghost" data-act="discard" id="discard-btn"><span class="ms">restart_alt</span>Discard</button>
+      <button class="btn btn-gold" data-act="save" id="save-btn" title="Ctrl+S"><span class="ms">cloud_upload</span>Publish</button>
+    </div>
+    <div class="editor"><div class="wrap" id="editor"></div></div>
+  </main>
+  <section class="preview">
+    <div class="preview-h"><span class="ms">smartphone</span>Live preview<span class="sp"></span><span style="text-transform:none;letter-spacing:0;font-weight:400">unsaved changes included</span></div>
+    <div class="phone"><iframe id="pv" title="Preview" src="about:blank"></iframe></div>
+  </section>
+</div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+(() => {
+/* ============================================================
+   STATE
+   ============================================================ */
+const LANG_NAMES = { en: "English", da: "Dansk", de: "Deutsch" };
+const BASE = "en";
+const TZS = ["Atlantic/Faroe", "Europe/Copenhagen", "Atlantic/Reykjavik", "UTC"];
+const ICONS = ["home","storefront","restaurant","local_cafe","local_bar","lunch_dining","shopping_bag","theaters","movie","spa","pool","hot_tub","child_care","sports_esports","explore","directions_boat","info","map","event","local_offer","medical_services","wifi","bed","celebration"];
+const A = {
+  gh: null,                 // {owner, repo, branch, token}
+  data: null, saved: "",    // working copy + last saved JSON
+  dataSha: null,            // blob sha of data.json we loaded
+  view: "settings",         // "settings" | category index
+  lang: BASE,
+  open: new Set(),          // open item ids
+  pending: {},              // repo path -> base64 (new images to commit)
+  images: {},               // repo path -> object URL / data URL (for previews before deploy)
+  history: [], hIdx: -1, pvReady: false
+};
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const slug = s => String(s || "item").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ø/g, "o").replace(/æ/g, "ae").replace(/å/g, "aa").replace(/ð/g, "d").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "item";
+const uid = p => p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+const b64enc = str => { const bytes = new TextEncoder().encode(str); let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin); };
+const b64dec = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), c => c.charCodeAt(0)));
+const store = { get: (k, s) => { try { return (s ? sessionStorage : localStorage).getItem(k); } catch { return null; } }, set: (k, v, s) => { try { (s ? sessionStorage : localStorage).setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch {} } };
+const msgOrigin = () => location.origin === "null" ? "*" : location.origin;
+
+function toast(msg, kind = "ok", ms = 2600) {
+  const el = document.createElement("div"); el.className = "toast " + kind;
+  el.innerHTML = `<span class="ms">${kind === "err" ? "error" : kind === "info" ? "info" : "check_circle"}</span><span>${esc(msg)}</span>`;
+  $("#toasts").append(el); setTimeout(() => el.remove(), ms);
+}
+const imgUrl = p => A.images[p] || p || "";
+const isTr = () => A.lang !== BASE;
+
+// "categories/1/items/0/link" -> object (creates missing objects)
+function getP(path) {
+  let o = A.data;
+  for (const seg of String(path).split("/").filter(Boolean)) {
+    if (o[seg] === undefined || o[seg] === null) o[seg] = {};
+    o = o[seg];
+  }
+  return o;
+}
+function getVal(o, k, tr) {
+  if (tr && isTr()) return (o.i18n && o.i18n[A.lang] && o.i18n[A.lang][k]) || "";
+  return o[k] ?? "";
+}
+function setVal(o, k, v, tr) {
+  if (tr && isTr()) {
+    o.i18n = o.i18n || {}; o.i18n[A.lang] = o.i18n[A.lang] || {};
+    if (v) o.i18n[A.lang][k] = v; else delete o.i18n[A.lang][k];
+    if (!Object.keys(o.i18n[A.lang]).length) delete o.i18n[A.lang];
+    if (!Object.keys(o.i18n).length) delete o.i18n;
+  } else o[k] = v;
+}
+
+/* Input factory. tr = translatable */
+function inp(path, k, { tr = false, ph = "", type = "text", cls = "", area = false, label, attrs = "" } = {}) {
+  const o = getP(path), trm = tr && isTr();
+  const val = getVal(o, k, tr), base = o[k] ?? "";
+  const placeholder = trm ? (base || ph) : ph;
+  const common = `class="in ${trm ? "tr-mode" : ""} ${cls}" data-p="${esc(path)}" data-k="${esc(k)}" ${tr ? "data-tr" : ""} placeholder="${esc(placeholder)}" ${attrs}`;
+  const field = area ? `<textarea ${common}>${esc(val)}</textarea>` : `<input type="${type}" ${common} value="${esc(val)}" spellcheck="${type === "url" ? "false" : "true"}">`;
+  if (!label) return field;
+  return `<div><label class="lbl">${esc(label)}${trm ? `<span class="tr-flag">· ${A.lang.toUpperCase()}</span>` : ""}</label>${field}</div>`;
+}
+function toggle(path, k, label) { const o = getP(path); return `<label class="toggle"><input type="checkbox" data-p="${esc(path)}" data-k="${esc(k)}" ${o[k] ? "checked" : ""}>${esc(label)}</label>`; }
+
+/* ============================================================
+   GITHUB API
+   ============================================================ */
+async function gh(path, opts = {}) {
+  const { owner, repo, token } = A.gh;
+  const res = await fetch(`https://api.github.com/repos/${owner}/${repo}${path}`, {
+    ...opts,
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...(opts.body ? { "Content-Type": "application/json" } : {}) },
+    cache: "no-store"
+  });
+  if (!res.ok) {
+    let m = res.status + ""; try { m = (await res.json()).message || m; } catch {}
+    const e = new Error(m); e.status = res.status; throw e;
+  }
+  return res.status === 204 ? null : res.json();
+}
+async function connect() {
+  const info = await gh("");
+  if (!info.permissions || !info.permissions.push) throw new Error("Token can read but not write. Give it 'Contents: Read and write'.");
+  const file = await gh(`/contents/data.json?ref=${encodeURIComponent(A.gh.branch)}`);
+  A.dataSha = file.sha;
+  const text = file.content ? b64dec(file.content) : await (await fetch(file.download_url, { cache: "no-store" })).text();
+  return JSON.parse(text);
+}
+async function publish() {
+  const { branch } = A.gh;
+  const ref = await gh(`/git/ref/heads/${encodeURIComponent(branch)}`);
+  const head = ref.object.sha;
+  const commit = await gh(`/git/commits/${head}`);
+  // Conflict check: did someone else change data.json since we loaded it?
+  const remote = await gh(`/contents/data.json?ref=${head}`);
+  if (remote.sha !== A.dataSha && !confirm("data.json was changed elsewhere since you opened the manager.\n\nPublish anyway and overwrite those changes?")) return false;
+  const tree = [];
+  const used = JSON.stringify(A.data);
+  for (const [path, b64] of Object.entries(A.pending)) {
+    if (!used.includes(JSON.stringify(path))) continue; // image removed again before publishing
+    const blob = await gh("/git/blobs", { method: "POST", body: JSON.stringify({ content: b64, encoding: "base64" }) });
+    tree.push({ path, mode: "100644", type: "blob", sha: blob.sha });
+  }
+  const json = JSON.stringify(A.data, null, 2) + "\n";
+  const dblob = await gh("/git/blobs", { method: "POST", body: JSON.stringify({ content: b64enc(json), encoding: "base64" }) });
+  tree.push({ path: "data.json", mode: "100644", type: "blob", sha: dblob.sha });
+  const newTree = await gh("/git/trees", { method: "POST", body: JSON.stringify({ base_tree: commit.tree.sha, tree }) });
+  const imgs = tree.length - 1;
+  const newCommit = await gh("/git/commits", { method: "POST", body: JSON.stringify({ message: `CMS: update content${imgs ? ` (+${imgs} image${imgs > 1 ? "s" : ""})` : ""}`, tree: newTree.sha, parents: [head] }) });
+  await gh(`/git/refs/heads/${encodeURIComponent(branch)}`, { method: "PATCH", body: JSON.stringify({ sha: newCommit.sha }) });
+  A.dataSha = dblob.sha; A.pending = {};
+  return true;
+}
+
+/* ============================================================
+   IMAGES – resized + compressed in the browser, committed on Publish
+   ============================================================ */
+async function prepareImage(file, nameHint, max = 1600) {
+  const isSvg = file.type === "image/svg+xml";
+  if (isSvg) {
+    const text = await file.text();
+    if (/<script|on\w+\s*=|javascript:/i.test(text)) throw new Error("SVG contains scripts – not allowed.");
+    const path = `images/${slug(nameHint)}-${Date.now().toString(36)}.svg`;
+    A.pending[path] = b64enc(text); A.images[path] = URL.createObjectURL(file); return path;
+  }
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  let blob = await new Promise(r => c.toBlob(r, "image/webp", 0.82));
+  let ext = "webp";
+  if (!blob || blob.type !== "image/webp") { blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.85)); ext = "jpg"; }
+  const dataUrl = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+  const path = `images/${slug(nameHint)}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 4)}.${ext}`;
+  A.pending[path] = dataUrl.split(",")[1]; A.images[path] = dataUrl;
+  return path;
+}
+
+/* ============================================================
+   CHANGE TRACKING, UNDO, PREVIEW
+   ============================================================ */
+let histT, pvT;
+function changed({ rerender = false, now = false } = {}) {
+  const dirty = JSON.stringify(A.data) !== A.saved || Object.keys(A.pending).length > 0;
+  document.body.classList.toggle("is-dirty", dirty);
+  document.title = (dirty ? "• " : "") + "Norröna Onboard · Manager";
+  clearTimeout(histT); histT = setTimeout(pushHistory, now ? 0 : 600);
+  if (rerender) renderAll();
+  clearTimeout(pvT); pvT = setTimeout(sendPreview, 220);
+}
+function pushHistory() {
+  const snap = JSON.stringify(A.data);
+  if (A.history[A.hIdx] === snap) return;
+  A.history = A.history.slice(0, A.hIdx + 1); A.history.push(snap);
+  if (A.history.length > 80) A.history.shift();
+  A.hIdx = A.history.length - 1;
+  $("#undo-btn").disabled = A.hIdx <= 0;
+}
+function undo() {
+  clearTimeout(histT); pushHistory();
+  if (A.hIdx <= 0) return;
+  A.hIdx--; A.data = JSON.parse(A.history[A.hIdx]);
+  if (typeof A.view === "number" && A.view >= A.data.categories.length) A.view = "settings";
+  renderAll(); changedNoHistory(); toast("Undone", "info", 1200);
+}
+function changedNoHistory() {
+  const dirty = JSON.stringify(A.data) !== A.saved || Object.keys(A.pending).length > 0;
+  document.body.classList.toggle("is-dirty", dirty);
+  $("#undo-btn").disabled = A.hIdx <= 0; sendPreview();
+}
+function sendPreview() {
+  const f = $("#pv"); if (!f || !f.contentWindow || !A.pvReady) return;
+  const cat = typeof A.view === "number" ? A.data.categories[A.view] : null;
+  const route = cat && !cat.hidden ? cat.id : (A.data.categories.find(c => !c.hidden) || {}).id;
+  f.contentWindow.postMessage({ type: "norrona-preview", data: A.data, images: A.images, lang: A.lang, route }, msgOrigin());
+}
+window.addEventListener("message", e => {
+  if (e.origin !== location.origin && msgOrigin() !== "*") return;
+  if (e.data && e.data.type === "norrona-preview-ready") { A.pvReady = true; sendPreview(); }
+});
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function renderAll() { renderSide(); renderLangs(); renderEditor(); }
+
+function renderSide() {
+  const cats = A.data.categories;
+  $("#side").innerHTML = `
+    <div class="side-sec">General</div>
+    <button class="side-item ${A.view === "settings" ? "on" : ""}" data-act="view" data-v="settings"><span class="ms">tune</span><span class="t">Settings & notices</span></button>
+    <div class="side-sec">Tabs in the app</div>
+    ${cats.map((c, i) => `<button class="side-item ${A.view === i ? "on" : ""} ${c.hidden ? "hid" : ""}" data-act="view" data-v="${i}"><span class="ms">${esc(c.icon || "star")}</span><span class="t">${esc(c.title || "Untitled")}</span><span class="type">${esc(c.type)}</span></button>`).join("")}`;
+}
+function renderLangs() {
+  const langs = (A.data.settings.languages || [BASE]).filter(l => LANG_NAMES[l]);
+  if (!langs.includes(A.lang)) A.lang = BASE;
+  $("#lang-seg").innerHTML = langs.map(l => `<button class="${l === A.lang ? "on" : ""} ${l !== BASE ? "tr" : ""}" data-act="lang" data-v="${l}" title="${LANG_NAMES[l]}">${l.toUpperCase()}</button>`).join("");
+  $("#lang-seg").hidden = langs.length < 2;
+}
+function trBanner() { return isTr() ? `<div class="tr-banner"><span class="ms">translate</span><div>Editing the <b>${LANG_NAMES[A.lang]}</b> translation. Blue fields are translations – leave one empty to fall back to English (shown greyed). Links, images and prices are shared across languages.</div></div>` : ""; }
+
+function renderEditor() {
+  const ed = $("#editor");
+  if (A.view === "settings") { $("#title").textContent = "Settings & notices"; ed.innerHTML = trBanner() + settingsHTML(); return; }
+  const ci = A.view, cat = A.data.categories[ci];
+  if (!cat) { A.view = "settings"; return renderEditor(); }
+  $("#title").textContent = cat.title || "Untitled tab";
+  const P = `categories/${ci}`;
+  let h = trBanner() + `
+  <div class="panel">
+    <div class="panel-h"><h3><span class="ms">tab</span>Tab</h3>
+      <button class="ib" data-act="move-tab" data-d="-1" title="Move up" ${ci === 0 ? "disabled" : ""}><span class="ms">arrow_upward</span></button>
+      <button class="ib" data-act="move-tab" data-d="1" title="Move down" ${ci === A.data.categories.length - 1 ? "disabled" : ""}><span class="ms">arrow_downward</span></button>
+      <button class="btn btn-danger btn-sm" data-act="del-tab"><span class="ms" style="font-size:16px">delete</span>Delete tab</button>
+    </div>
+    <div class="grid g3">
+      ${inp(P, "title", { tr: true, label: "Name in menu", ph: "e.g. Restaurants", attrs: 'data-live="side"' })}
+      <div><label class="lbl">Layout</label><select class="in" data-p="${P}" data-k="type" data-rerender>
+        <option value="grid" ${cat.type === "grid" ? "selected" : ""}>Cards (outlets, shop, cinema…)</option>
+        <option value="home" ${cat.type === "home" ? "selected" : ""}>Home page</option>
+        <option value="voyage" ${cat.type === "voyage" ? "selected" : ""}>Live voyage map</option></select></div>
+      <div><label class="lbl">Visibility</label><div style="height:40px;display:flex;align-items:center">${toggle(P, "hidden", "Hidden")}</div></div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div><label class="lbl">Icon</label><div class="row"><span class="icon-prev"><span class="ms" id="icon-prev">${esc(cat.icon || "star")}</span></span>${inp(P, "icon", { ph: "material symbol name", attrs: 'data-live="icon"' })}</div>
+        <div class="quick-icons">${ICONS.map(i => `<button data-act="icon" data-v="${i}" class="${cat.icon === i ? "on" : ""}" title="${i}"><span class="ms">${i}</span></button>`).join("")}</div>
+        <p class="hint">Any name from <a href="https://fonts.google.com/icons" target="_blank" rel="noopener">fonts.google.com/icons</a> works.</p></div>
+      ${cat.type === "grid" ? inp(P, "subtitle", { tr: true, label: "Subtitle (optional)", ph: "Shown under the page title" }) : "<div></div>"}
+    </div>
+    <p class="hint" style="margin-top:12px">Link to this tab: <code>#${esc(cat.id)}</code></p>
+  </div>`;
+  if (cat.type === "voyage") {
+    h += `<div class="panel"><div class="panel-h"><h3><span class="ms">sailing</span>Live voyage</h3></div><p class="hint" style="margin:0">This tab is fully automatic: ship position (AIS), route progress, ETA, wind, waves, sea temperature, sunrise/sunset and destination weather. Nothing to edit.</p></div>`;
+  } else {
+    if (cat.type === "home") h += `<p class="hint" style="margin:0 0 12px">The first visible item becomes the big welcome hero. Opening-hours, Wi-Fi and the notice banner are added automatically (edit them under <b>Settings</b>).</p>`;
+    h += `<div class="sub-h" style="margin:22px 2px 12px"><h3 style="font-size:1rem;font-weight:600">${cat.type === "home" ? "Welcome hero" : "Cards"} <span class="pill">${cat.items.length}</span></h3>
+      <div class="row"><button class="btn btn-ghost btn-sm" data-act="expand" data-v="1">Expand all</button><button class="btn btn-ghost btn-sm" data-act="expand" data-v="0">Collapse</button></div></div>`;
+    h += cat.items.map((it, ii) => itemHTML(ci, ii, it, cat.type)).join("");
+    h += `<button class="add-big" data-act="add-item"><span class="ms">add_circle</span>Add ${cat.type === "home" ? "hero" : "card"}</button>`;
+  }
+  ed.innerHTML = h;
+}
+
+function itemHTML(ci, ii, it, type) {
+  const P = `categories/${ci}/items/${ii}`, open = A.open.has(it.id), first = (it.images || [])[0];
+  const n = A.data.categories[ci].items.length;
+  const name = isTr() ? (it.i18n && it.i18n[A.lang] && it.i18n[A.lang].name) || it.name : it.name;
+  const missingTr = isTr() && !(it.i18n && it.i18n[A.lang]);
+  const full = type === "grid";
+  return `<div class="item ${open ? "open" : ""} ${it.hidden ? "hid" : ""}" data-id="${esc(it.id)}">
+    <div class="item-h" data-act="toggle-item">
+      ${first ? `<img class="thumb" src="${esc(imgUrl(first))}" alt="">` : `<span class="thumb"><span class="ms">image</span></span>`}
+      <div class="meta"><b data-label="${esc(P)}">${esc(name || "Untitled")}</b><small>${esc(it.description || "No description")}</small></div>
+      ${it.hidden ? `<span class="pill">Hidden</span>` : ""}${missingTr ? `<span class="pill warn">No ${A.lang.toUpperCase()}</span>` : ""}
+      <button class="ib" data-act="move-item" data-i="${ii}" data-d="-1" title="Move up" ${ii === 0 ? "disabled" : ""}><span class="ms">arrow_upward</span></button>
+      <button class="ib" data-act="move-item" data-i="${ii}" data-d="1" title="Move down" ${ii === n - 1 ? "disabled" : ""}><span class="ms">arrow_downward</span></button>
+      <span class="ms chev">expand_more</span>
+    </div>
+    <div class="item-b">
+      <div class="cols">
+        <div>
+          ${inp(P, "name", { tr: true, label: "Name", ph: "e.g. The Diner", cls: "big", attrs: `data-live="label"` })}
+          ${inp(P, "description", { tr: true, label: "Description", area: true, ph: "A short, inviting description" })}
+          <div><label class="lbl">Images ${full ? "· first is the cover, swipeable gallery" : ""}</label>${galleryHTML(P, it, ii)}</div>
+          ${full ? `<div class="sub-panel"><div class="sub-h"><span class="lbl" style="margin:0"><span class="ms" style="font-size:15px">smart_button</span>Buttons</span></div>
+            <div class="grid" style="gap:10px">
+              <div><span class="lbl" style="color:var(--gold)">Primary</span><div class="grid g2" style="gap:8px">${inp(P + "/link", "text", { tr: true, ph: "Label, e.g. Book table" })}${inp(P + "/link", "url", { type: "url", ph: "https://…" })}</div></div>
+              <div><span class="lbl">Secondary</span><div class="grid g2" style="gap:8px">${inp(P + "/secondaryLink", "text", { tr: true, ph: "Label, e.g. PDF menu" })}${inp(P + "/secondaryLink", "url", { type: "url", ph: "https://…" })}</div></div>
+              <div><span class="lbl" style="color:var(--red)">Trailer / video (YouTube)</span>${inp(P, "trailerUrl", { type: "url", ph: "https://youtube.com/watch?v=…" })}</div>
+            </div></div>` : ""}
         </div>
-    </div>
+        <div>
+          ${full ? listHTML(P, it, "fields", "Info & opening hours", "schedule", [["label", "Label (e.g. Dinner)", true], ["value", "Value (e.g. 18:00 - 21:30)", true]], "Times like <code>18:00 - 21:30</code> automatically show <b>Open now</b> / <b>Opens 18:00</b> badges.") : ""}
+          ${full ? listHTML(P, it, "offers", "Special offers", "local_offer", [["title", "Offer title", true], ["description", "Details", true]], "", "gold") : ""}
+          ${full ? listHTML(P, it, "menu", "Menu / schedule", "restaurant_menu", [["name", "Dish or film", true], ["price", "Price or time", true], ["description", "Description / genre", true], ["trailerUrl", "Trailer link (optional)", false]]) : ""}
+          <div class="row" style="justify-content:space-between;margin-top:4px">
+            ${toggle(P, "hidden", "Hide from guests")}
+            <div class="row"><button class="btn btn-ghost btn-sm" data-act="dup-item" data-i="${ii}"><span class="ms" style="font-size:16px">content_copy</span>Duplicate</button>
+            <button class="btn btn-danger btn-sm" data-act="del-item" data-i="${ii}"><span class="ms" style="font-size:16px">delete</span>Delete</button></div>
+          </div>
+        </div>
+      </div>
+    </div></div>`;
+}
+function galleryHTML(P, it, ii) {
+  const imgs = it.images || [];
+  return `<div class="gal">${imgs.map((src, k) => `<div class="im">${k === 0 ? `<span class="badge">Cover</span>` : ""}${A.pending[src] ? `<span class="pend">NEW</span>` : ""}<img src="${esc(imgUrl(src))}" alt="" loading="lazy">
+      <div class="ov"><button data-act="img-move" data-p="${P}" data-k="${k}" data-d="-1" title="Move left" ${k === 0 ? "hidden" : ""}><span class="ms">chevron_left</span></button>
+      <button data-act="img-del" data-p="${P}" data-k="${k}" title="Remove"><span class="ms">delete</span></button>
+      <button data-act="img-move" data-p="${P}" data-k="${k}" data-d="1" title="Move right" ${k === imgs.length - 1 ? "hidden" : ""}><span class="ms">chevron_right</span></button></div></div>`).join("")}
+    <label class="add"><span class="ms">add_photo_alternate</span>Upload<input type="file" accept="image/*" multiple data-upload="${P}"></label>
+    <button class="add" data-act="img-url" data-p="${P}"><span class="ms">link</span>From URL</button></div>`;
+}
+function listHTML(P, it, key, title, icon, cols, hint = "", tone = "") {
+  const rows = it[key] || [], n = rows.length;
+  return `<div class="sub-panel ${tone}"><div class="sub-h"><span class="lbl" style="margin:0"><span class="ms" style="font-size:15px">${icon}</span>${title}</span><button class="link-btn" data-act="row-add" data-p="${P}" data-k="${key}"><span class="ms" style="font-size:15px">add</span>Add</button></div>
+    ${n ? rows.map((r, ri) => `<div class="list-row ${cols.length > 2 ? "menu-row" : ""}"><div class="grow" style="${cols.length === 2 ? "grid-template-columns:1fr 1.3fr" : ""}">
+        ${cols.map(([k, ph, tr]) => inp(`${P}/${key}/${ri}`, k, { tr, ph, type: k === "trailerUrl" ? "url" : "text" })).join("")}</div>
+        <div class="ctrls"><button class="ib" data-act="row-move" data-p="${P}" data-k="${key}" data-i="${ri}" data-d="-1" ${ri === 0 ? "disabled" : ""} title="Up"><span class="ms">keyboard_arrow_up</span></button>
+        <button class="ib del" data-act="row-del" data-p="${P}" data-k="${key}" data-i="${ri}" title="Remove"><span class="ms">close</span></button>
+        <button class="ib" data-act="row-move" data-p="${P}" data-k="${key}" data-i="${ri}" data-d="1" ${ri === n - 1 ? "disabled" : ""} title="Down"><span class="ms">keyboard_arrow_down</span></button></div></div>`).join("") : `<div class="empty-row">Nothing yet.</div>`}
+    ${hint ? `<p class="hint">${hint}</p>` : ""}</div>`;
+}
 
-    <div id="admin-panel" class="hidden flex h-full">
-        <aside class="w-64 bg-[#001e29] border-r border-[#004A59] flex flex-col shrink-0 z-20">
-            <div class="p-6 border-b border-[#004A59] flex items-center gap-3"><span class="material-icons text-[#FCB900]">admin_panel_settings</span><span class="font-bold text-lg tracking-wide">CMS</span></div>
-            <div class="flex-1 overflow-y-auto custom-scroll py-4" id="sidebar-list"></div>
-            <div class="p-4 border-t border-[#004A59] bg-[#001e29]"><button id="add-category-btn" class="btn btn-ghost w-full text-sm"><span class="material-icons text-sm">add</span> New Tab</button></div>
-        </aside>
-        <main class="flex-1 flex flex-col h-full min-w-0 relative bg-[#002836]">
-            <header class="h-16 bg-[#002836]/90 backdrop-blur border-b border-[#004A59] flex items-center justify-between px-8 shrink-0 z-10">
-                <div id="header-title-area"><h1 class="text-xl font-bold text-white" id="page-title">Loading...</h1></div>
-                <div class="flex items-center gap-4">
-                    <div class="flex items-center gap-2 bg-[#003547] px-3 py-1.5 rounded-lg border border-[#004A59]">
-                        <span class="text-xs text-slate-400 uppercase font-bold">Logo:</span><img id="header-logo-preview" class="h-6 w-auto">
-                        <label class="cursor-pointer ml-2 bg-[#004A59] hover:bg-[#005f73] text-xs px-2 py-1 rounded text-white transition">Change<input type="file" class="hidden" id="logo-upload" accept="image/*"></label>
-                    </div>
-                    <button id="save-button" class="btn btn-primary shadow-lg shadow-yellow-500/20 px-6"><span class="material-icons">save</span> Save Changes</button>
-                </div>
-            </header>
-            <div class="flex-1 overflow-y-auto custom-scroll p-8 pb-32" id="editor-area"></div>
-        </main>
+function settingsHTML() {
+  const S = "settings", st = A.data.settings;
+  st.announcement = st.announcement || {}; st.wifi = st.wifi || {};
+  const langs = st.languages || [BASE];
+  return `
+  <div class="panel"><div class="panel-h"><h3><span class="ms">campaign</span>Notice banner</h3>${toggle(S + "/announcement", "active", "Show on home page")}</div>
+    <div class="grid" style="grid-template-columns:1fr 180px">
+      ${inp(S + "/announcement", "text", { tr: true, area: true, label: "Message", ph: "e.g. The Tax Free Shop closes at 20:00 tonight." })}
+      <div><label class="lbl">Style</label><select class="in" data-p="${S}/announcement" data-k="tone"><option value="info" ${st.announcement.tone !== "warning" ? "selected" : ""}>Info (blue)</option><option value="warning" ${st.announcement.tone === "warning" ? "selected" : ""}>Important (gold)</option></select></div>
+    </div></div>
+  <div class="panel"><div class="panel-h"><h3><span class="ms">wifi</span>Guest Wi-Fi</h3></div>
+    <div class="grid g2">${inp(S + "/wifi", "ssid", { label: "Network name", ph: "Leave empty to hide the Wi-Fi card" })}${inp(S + "/wifi", "password", { label: "Password (optional)", ph: "Guests get a copy button" })}</div></div>
+  <div class="panel"><div class="panel-h"><h3><span class="ms">palette</span>Branding</h3></div>
+    <div class="grid g2">
+      ${inp(S, "appName", { label: "App name (browser tab)", ph: "Norröna Onboard" })}
+      <div><label class="lbl">Ship time zone</label><select class="in" data-p="${S}" data-k="shipTimeZone">${TZS.map(z => `<option ${(st.shipTimeZone || "Atlantic/Faroe") === z ? "selected" : ""}>${z}</option>`).join("")}</select><p class="hint">Used for the clock and the "Open now" badges.</p></div>
     </div>
-    <script>
-    document.addEventListener("DOMContentLoaded", () => {
-        let GITHUB_USERNAME, GITHUB_REPO, GITHUB_PAT;
-        let appData = {};
-        let activeCategoryIndex = 0; 
-        const connectBtn = document.getElementById("connect-btn");
-        connectBtn.addEventListener('click', async () => {
-            const repo = document.getElementById('repo-name').value.trim();
-            const pat = document.getElementById('pat-input').value.trim();
-            const err = document.getElementById("connect-error");
-            if(!repo.includes('/') || !pat) { err.textContent = "Invalid format."; return; }
-            connectBtn.innerHTML = `<span class="material-icons animate-spin">refresh</span> Connecting...`; connectBtn.disabled = true;
-            [GITHUB_USERNAME, GITHUB_REPO] = repo.split('/'); GITHUB_PAT = pat;
-            try {
-                const res = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${GITHUB_REPO}/contents/data.json`, { headers: { 'Authorization': `token ${GITHUB_PAT}` }, cache: 'no-cache' });
-                if (!res.ok) throw new Error("Access denied. Check token.");
-                const json = await res.json();
-                appData = JSON.parse(decodeURIComponent(escape(atob(json.content))));
-                document.getElementById('pat-screen').classList.add('hidden'); document.getElementById('admin-panel').classList.remove('hidden');
-                renderSidebar(); renderContent();
-            } catch (error) { err.textContent = error.message; connectBtn.innerHTML = `<span class="material-icons">login</span> Access Dashboard`; connectBtn.disabled = false; }
-        });
-        function renderSidebar() {
-            const list = document.getElementById('sidebar-list');
-            list.innerHTML = appData.categories.map((cat, idx) => `
-                <div class="sidebar-item px-6 py-4 flex items-center justify-between ${idx === activeCategoryIndex ? 'active' : 'text-slate-400'}" onclick="switchTab(${idx})">
-                    <div class="flex items-center gap-3"><span class="material-icons text-sm">${cat.icon || 'folder'}</span><span class="font-medium text-sm truncate max-w-[120px]">${cat.title}</span></div>
-                    ${idx === activeCategoryIndex ? '<span class="material-icons text-xs text-[#FCB900]">chevron_right</span>' : ''}
-                </div>
-            `).join('');
-            document.getElementById('header-logo-preview').src = appData.settings.logoUrl;
-        }
-        window.switchTab = (idx) => { activeCategoryIndex = idx; renderSidebar(); renderContent(); };
-        function renderContent() {
-            const cat = appData.categories[activeCategoryIndex];
-            const container = document.getElementById('editor-area');
-            document.getElementById('page-title').textContent = `Editing: ${cat.title}`;
-            let html = `
-                <div class="bg-[#003547] rounded-xl p-6 border border-[#004A59] mb-8 shadow-lg">
-                    <div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold text-white flex items-center gap-2"><span class="material-icons text-slate-400">tune</span> Tab Settings</h3><button onclick="deleteCategory(${activeCategoryIndex})" class="text-xs text-red-400 hover:text-red-300 underline">Delete this Tab</button></div>
-                    <div class="grid grid-cols-3 gap-4">
-                        <div class="col-span-2"><label class="section-label">Tab Name</label><input type="text" class="input-field" value="${cat.title}" oninput="updateCat('title', this.value)"></div>
-                        <div><label class="section-label">Icon (Material)</label><input type="text" class="input-field font-mono text-center" value="${cat.icon}" oninput="updateCat('icon', this.value)"></div>
-                        <div class="col-span-3"><label class="section-label">Page Layout Style</label><select class="input-field" onchange="updateCat('type', this.value)"><option value="grid" ${cat.type === 'grid' ? 'selected' : ''}>Standard Grid (Menu/Shop)</option><option value="home" ${cat.type === 'home' ? 'selected' : ''}>Home Page</option><option value="voyage" ${cat.type === 'voyage' ? 'selected' : ''}>Voyage Map</option></select></div>
-                    </div>
-                </div>
-                <div class="space-y-4"><div class="flex items-center justify-between"><h3 class="text-lg font-bold text-white">Content Items</h3></div>`;
-            cat.items.forEach((item, iIdx) => {
-                html += `
-                    <div class="bg-[#003547] rounded-xl border border-[#004A59] overflow-hidden shadow-md transition hover:border-slate-500">
-                        <div class="item-header p-4 flex items-center gap-4 cursor-pointer bg-[#003547] hover:bg-[#004154]" onclick="this.classList.toggle('open')">
-                            <img src="${item.images?.[0] || 'https://via.placeholder.com/100'}" class="w-12 h-12 rounded-lg object-cover bg-slate-900">
-                            <div class="flex-1"><h4 class="font-bold text-white text-lg">${item.name || 'Untitled Item'}</h4><p class="text-slate-400 text-xs truncate">${item.description || 'No description'}</p></div>
-                            <span class="material-icons text-slate-500">expand_more</span>
-                        </div>
-                        <div class="item-body border-t border-[#004A59] p-6 bg-[#002e3b]">
-                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                                <div class="space-y-6">
-                                    <div><label class="section-label">Name</label><input type="text" class="input-field text-lg font-bold" value="${item.name}" oninput="updateItem(${iIdx}, 'name', this.value)"></div>
-                                    <div><label class="section-label">Description</label><textarea class="input-field h-24 custom-scroll" oninput="updateItem(${iIdx}, 'description', this.value)">${item.description}</textarea></div>
-                                    <div><label class="section-label mb-2">Cover Image</label><div class="flex gap-3 items-end"><img src="${item.images?.[0]}" class="w-24 h-24 rounded-lg object-cover border border-[#004A59] bg-black"><label class="btn btn-ghost text-xs cursor-pointer">Upload New<input type="file" class="hidden" accept="image/*" onchange="uploadItemImage(${iIdx}, this)"></label></div></div>
-                                    <div class="bg-[#002530] p-4 rounded-lg border border-[#004A59]">
-                                        <label class="section-label flex items-center gap-2"><span class="material-icons text-xs">link</span> Action Buttons</label>
-                                        <div class="space-y-4 mt-3">
-                                            <div><span class="text-xs text-[#FCB900] font-bold uppercase mb-1 block">Primary Button</span><div class="grid grid-cols-2 gap-2"><input placeholder="Label" class="input-field text-sm" value="${item.link?.text||''}" oninput="updateLink(${iIdx}, 'link', 'text', this.value)"><input placeholder="URL" class="input-field text-sm" value="${item.link?.url||''}" oninput="updateLink(${iIdx}, 'link', 'url', this.value)"></div></div>
-                                            <div><span class="text-xs text-purple-400 font-bold uppercase mb-1 block">Secondary Button</span><div class="grid grid-cols-2 gap-2"><input placeholder="Label" class="input-field text-sm" value="${item.secondaryLink?.text||''}" oninput="updateLink(${iIdx}, 'secondaryLink', 'text', this.value)"><input placeholder="URL" class="input-field text-sm" value="${item.secondaryLink?.url||''}" oninput="updateLink(${iIdx}, 'secondaryLink', 'url', this.value)"></div></div>
-                                            <div><span class="text-xs text-red-400 font-bold uppercase mb-1 block">Main Item Trailer (Optional)</span><input placeholder="YouTube Link" class="input-field text-sm" value="${item.trailerUrl||''}" oninput="updateItem(${iIdx}, 'trailerUrl', this.value)"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="space-y-6">
-                                    <div class="bg-[#002530] p-4 rounded-lg border border-[#004A59]"><div class="flex justify-between items-center mb-2"><label class="section-label">Info / Hours</label><button class="text-xs text-[#FCB900] font-bold" onclick="addField(${iIdx})">+ ADD ROW</button></div><div class="space-y-2">${(item.fields||[]).map((f, fIdx) => `<div class="flex gap-2"><input class="input-field py-1 text-xs w-1/3" placeholder="Label" value="${f.label}" oninput="updateField(${iIdx}, ${fIdx}, 'label', this.value)"><input class="input-field py-1 text-xs w-2/3" placeholder="Value" value="${f.value}" oninput="updateField(${iIdx}, ${fIdx}, 'value', this.value)"><button class="text-slate-500 hover:text-red-500" onclick="removeField(${iIdx}, ${fIdx})"><span class="material-icons text-sm">close</span></button></div>`).join('')}</div></div>
-                                    <div class="bg-yellow-900/10 p-4 rounded-lg border border-yellow-500/30"><div class="flex justify-between items-center mb-2"><label class="section-label text-[#FCB900]">Special Offers</label><button class="text-xs text-[#FCB900] hover:text-yellow-300 font-bold" onclick="addOffer(${iIdx})">+ ADD OFFER</button></div><div class="space-y-3">${(item.offers||[]).map((o, oIdx) => `<div class="bg-[#002530] p-2 rounded border border-[#004A59] relative group"><input class="input-field py-1 text-sm font-bold mb-1 bg-transparent border-none p-0 focus:ring-0" placeholder="Offer Title" value="${o.title}" oninput="updateOffer(${iIdx}, ${oIdx}, 'title', this.value)"><textarea class="input-field py-1 text-xs bg-transparent border-none p-0 text-slate-400 focus:ring-0 w-full resize-none" placeholder="Description..." oninput="updateOffer(${iIdx}, ${oIdx}, 'description', this.value)">${o.description}</textarea><button class="absolute top-2 right-2 text-slate-600 hover:text-red-500 opacity-0 group-hover:opacity-100 transition" onclick="removeOffer(${iIdx}, ${oIdx})"><span class="material-icons text-sm">delete</span></button></div>`).join('')}</div></div>
-                                    <div class="bg-[#002530] p-4 rounded-lg border border-[#004A59]"><div class="flex justify-between items-center mb-2"><label class="section-label">Menu / Movies</label><button class="text-xs text-[#FCB900] font-bold" onclick="addMenu(${iIdx})">+ ADD ITEM</button></div><div class="space-y-2 max-h-60 overflow-y-auto custom-scroll pr-2">${(item.menu||[]).map((m, mIdx) => `<div class="border-b border-[#004A59] pb-2 mb-2"><div class="flex gap-2 mb-1"><input class="input-field py-1 text-xs w-2/3 font-bold" placeholder="Name/Title" value="${m.name}" oninput="updateMenu(${iIdx}, ${mIdx}, 'name', this.value)"><input class="input-field py-1 text-xs w-1/3 text-right" placeholder="Price/Time" value="${m.price}" oninput="updateMenu(${iIdx}, ${mIdx}, 'price', this.value)"><button class="text-slate-500 hover:text-red-500" onclick="removeMenu(${iIdx}, ${mIdx})"><span class="material-icons text-sm">close</span></button></div><input class="input-field py-0 text-[11px] bg-transparent border-none text-slate-400 p-0 focus:ring-0 w-full" placeholder="Description/Genre..." value="${m.description}" oninput="updateMenu(${iIdx}, ${mIdx}, 'description', this.value)"><div class="mt-1 pt-1 border-t border-dashed border-[#004A59]"><input class="input-field py-0 text-[10px] bg-transparent border-none text-[#FCB900] p-0 focus:ring-0 w-full" placeholder="Trailer Link (YouTube)..." value="${m.trailerUrl||''}" oninput="updateMenu(${iIdx}, ${mIdx}, 'trailerUrl', this.value)"></div></div>`).join('')}</div></div>
-                                    <div class="pt-4 text-right"><button class="btn btn-danger text-xs px-3 py-2" onclick="deleteItem(${iIdx})"><span class="material-icons text-sm">delete</span> Delete Item</button></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
-            html += `<button onclick="addNewItem()" class="w-full py-4 border-2 border-dashed border-[#004A59] rounded-xl text-slate-500 font-bold hover:border-[#FCB900] hover:text-[#FCB900] transition flex items-center justify-center gap-2"><span class="material-icons">add_circle</span> Add New Item to ${cat.title}</button></div>`;
-            container.innerHTML = html;
-        }
-        /* ... (Same logic functions as previous, ensuring updateMenu handles trailerUrl) ... */
-        document.getElementById('add-category-btn').onclick = () => { appData.categories.push({ id:`cat-${Date.now()}`, title:'New Tab', icon:'star', type:'grid', items:[] }); activeCategoryIndex = appData.categories.length - 1; renderSidebar(); renderContent(); };
-        window.deleteCategory = (idx) => { if(confirm("Delete this entire tab?")) { appData.categories.splice(idx, 1); activeCategoryIndex = 0; renderSidebar(); renderContent(); } };
-        window.updateCat = (key, val) => { appData.categories[activeCategoryIndex][key] = val; if(key === 'title') renderSidebar(); };
-        window.addNewItem = () => { appData.categories[activeCategoryIndex].items.push({ name: 'New Item', description: '', images: [], fields:[], offers:[], menu:[], link:{text:'',url:''}, secondaryLink:{text:'',url:''}, trailerUrl:'' }); renderContent(); };
-        window.deleteItem = (iIdx) => { if(confirm("Delete this item?")) { appData.categories[activeCategoryIndex].items.splice(iIdx, 1); renderContent(); } };
-        window.updateItem = (iIdx, key, val) => { appData.categories[activeCategoryIndex].items[iIdx][key] = val; if(key === 'name') document.querySelectorAll('.item-header h4')[iIdx].innerText = val; };
-        window.uploadItemImage = (iIdx, input) => { const file = input.files[0]; if(!file) return; const reader = new FileReader(); reader.onload = (e) => { if(!appData.categories[activeCategoryIndex].items[iIdx].images) appData.categories[activeCategoryIndex].items[iIdx].images = []; appData.categories[activeCategoryIndex].items[iIdx].images[0] = e.target.result; renderContent(); }; reader.readAsDataURL(file); };
-        document.getElementById('logo-upload').addEventListener('change', (e) => { const file = e.target.files[0]; if(!file) return; const r = new FileReader(); r.onload = (ev) => { appData.settings.logoUrl = ev.target.result; document.getElementById('header-logo-preview').src = ev.target.result; }; r.readAsDataURL(file); });
-        window.updateLink = (iIdx, linkKey, key, val) => { if(!appData.categories[activeCategoryIndex].items[iIdx][linkKey]) appData.categories[activeCategoryIndex].items[iIdx][linkKey] = {}; appData.categories[activeCategoryIndex].items[iIdx][linkKey][key] = val; };
-        window.addField = (iIdx) => { if(!appData.categories[activeCategoryIndex].items[iIdx].fields) appData.categories[activeCategoryIndex].items[iIdx].fields = []; appData.categories[activeCategoryIndex].items[iIdx].fields.push({label:'', value:''}); renderContent(); };
-        window.updateField = (iIdx, fIdx, key, val) => { appData.categories[activeCategoryIndex].items[iIdx].fields[fIdx][key] = val; };
-        window.removeField = (iIdx, fIdx) => { appData.categories[activeCategoryIndex].items[iIdx].fields.splice(fIdx, 1); renderContent(); };
-        window.addOffer = (iIdx) => { if(!appData.categories[activeCategoryIndex].items[iIdx].offers) appData.categories[activeCategoryIndex].items[iIdx].offers = []; appData.categories[activeCategoryIndex].items[iIdx].offers.push({title:'', description:''}); renderContent(); };
-        window.updateOffer = (iIdx, oIdx, key, val) => { appData.categories[activeCategoryIndex].items[iIdx].offers[oIdx][key] = val; };
-        window.removeOffer = (iIdx, oIdx) => { appData.categories[activeCategoryIndex].items[iIdx].offers.splice(oIdx, 1); renderContent(); };
-        window.addMenu = (iIdx) => { if(!appData.categories[activeCategoryIndex].items[iIdx].menu) appData.categories[activeCategoryIndex].items[iIdx].menu = []; appData.categories[activeCategoryIndex].items[iIdx].menu.push({name:'', price:'', description:'', trailerUrl:''}); renderContent(); };
-        window.updateMenu = (iIdx, mIdx, key, val) => { appData.categories[activeCategoryIndex].items[iIdx].menu[mIdx][key] = val; };
-        window.removeMenu = (iIdx, mIdx) => { appData.categories[activeCategoryIndex].items[iIdx].menu.splice(mIdx, 1); renderContent(); };
-        document.getElementById('save-button').addEventListener('click', async () => { const btn = document.getElementById('save-button'); const originalText = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="material-icons animate-spin">refresh</span> Saving...`; try { const getRes = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${GITHUB_REPO}/contents/data.json`, { headers: { 'Authorization': `token ${GITHUB_PAT}` } }); const getJson = await getRes.json(); const sha = getJson.sha; const content = btoa(unescape(encodeURIComponent(JSON.stringify(appData, null, 2)))); const putRes = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${GITHUB_REPO}/contents/data.json`, { method: 'PUT', headers: { 'Authorization': `token ${GITHUB_PAT}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'CMS Update', content: content, sha: sha }) }); if(!putRes.ok) throw new Error("Save failed."); const toast = document.getElementById('notification'); toast.classList.remove('translate-y-[-150%]'); setTimeout(() => toast.classList.add('translate-y-[-150%]'), 3000); } catch (err) { alert("Error: " + err.message); } finally { btn.disabled = false; btn.innerHTML = originalText; } });
-    });
-    </script>
+    <div style="margin-top:14px"><label class="lbl">Logo</label>
+      <div class="row" style="align-items:center;gap:14px">
+        <img src="${esc(imgUrl(st.logoUrl) || "icons/icon-192.png")}" alt="" style="height:48px;max-width:160px;object-fit:contain;border-radius:${st.logoWide ? "0" : "50%"};background:${st.logoWide ? "none" : "#fff"}">
+        <label class="btn btn-ghost btn-sm" style="cursor:pointer"><span class="ms" style="font-size:16px">upload</span>Upload<input type="file" accept="image/*" hidden data-upload-logo></label>
+        <button class="btn btn-ghost btn-sm" data-act="logo-reset">Use round Smyril logo</button>
+        ${toggle(S, "logoWide", "Wide logo (no circle)")}
+      </div></div></div>
+  <div class="panel"><div class="panel-h"><h3><span class="ms">translate</span>Languages</h3></div>
+    <div class="row" style="gap:22px;flex-wrap:wrap">${Object.entries(LANG_NAMES).map(([k, n]) => `<label class="toggle"><input type="checkbox" data-act="lang-toggle" data-v="${k}" ${langs.includes(k) ? "checked" : ""} ${k === BASE ? "disabled" : ""}>${n}${k === BASE ? " (base)" : ""}</label>`).join("")}</div>
+    <p class="hint">Guests choose language in the app (it defaults to their phone's language). Translate content with the <b>EN / DA / DE</b> switch at the top.</p></div>
+  <div class="panel"><div class="panel-h"><h3><span class="ms">keyboard</span>Shortcuts</h3></div>
+    <p class="hint" style="margin:0"><kbd>Ctrl</kbd>+<kbd>S</kbd> publish · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo. Changes go live on the guest app about a minute after publishing (GitHub Pages).</p></div>`;
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+document.addEventListener("input", e => {
+  const el = e.target;
+  if (!el.dataset || el.dataset.k === undefined || !el.dataset.p || !A.data) return;
+  const o = getP(el.dataset.p);
+  const v = el.type === "checkbox" ? el.checked : el.value;
+  if (el.type === "checkbox" && !v) delete o[el.dataset.k]; else setVal(o, el.dataset.k, v, "tr" in el.dataset);
+  const live = el.dataset.live;
+  if (live === "label") { const b = document.querySelector(`[data-label="${CSS.escape(el.dataset.p)}"]`); if (b) b.textContent = el.value || "Untitled"; }
+  if (live === "side" && !isTr()) { renderSide(); $("#title").textContent = el.value; }
+  if (live === "icon") { $("#icon-prev").textContent = el.value || "star"; renderSide(); }
+  const re = "rerender" in el.dataset || el.dataset.k === "hidden" || el.dataset.k === "logoWide";
+  changed({ rerender: re, now: el.type === "checkbox" || el.tagName === "SELECT" });
+});
+
+document.addEventListener("change", async e => {
+  const el = e.target;
+  if (el.dataset.upload !== undefined && el.files.length) {
+    const it = getP(el.dataset.upload); it.images = it.images || [];
+    const files = [...el.files]; el.value = "";
+    toast(`Optimising ${files.length} image${files.length > 1 ? "s" : ""}…`, "info", 1500);
+    for (const f of files) { try { it.images.push(await prepareImage(f, it.name)); } catch (err) { toast(err.message, "err"); } }
+    changed({ rerender: true, now: true });
+  }
+  if (el.dataset.uploadLogo !== undefined && el.files.length) {
+    try { A.data.settings.logoUrl = await prepareImage(el.files[0], "logo", 600); changed({ rerender: true, now: true }); } catch (err) { toast(err.message, "err"); }
+    el.value = "";
+  }
+});
+
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
+  const act = b.dataset.act, d = +b.dataset.d || 0, i = +b.dataset.i;
+  const cat = typeof A.view === "number" ? A.data && A.data.categories[A.view] : null;
+  const move = (arr, from, to) => { if (to < 0 || to >= arr.length) return; arr.splice(to, 0, arr.splice(from, 1)[0]); };
+  switch (act) {
+    case "view": A.view = b.dataset.v === "settings" ? "settings" : +b.dataset.v; document.body.classList.remove("side-open"); renderAll(); sendPreview(); $(".editor").scrollTop = 0; return;
+    case "side": document.body.classList.toggle("side-open"); return;
+    case "lang": A.lang = b.dataset.v; renderAll(); sendPreview(); return;
+    case "lang-toggle": {
+      e.preventDefault(); const st = A.data.settings; let l = st.languages || [BASE];
+      l = l.includes(b.dataset.v) ? l.filter(x => x !== b.dataset.v) : [...l, b.dataset.v];
+      st.languages = Object.keys(LANG_NAMES).filter(k => l.includes(k)); changed({ rerender: true, now: true }); return;
+    }
+    case "add-tab": {
+      const title = prompt("Name of the new tab:", "New tab"); if (!title) return;
+      let id = slug(title); while (A.data.categories.some(c => c.id === id)) id += "-2";
+      A.data.categories.push({ id, title, icon: "star", type: "grid", items: [] });
+      A.view = A.data.categories.length - 1; changed({ rerender: true, now: true }); return;
+    }
+    case "del-tab": if (confirm(`Delete the tab "${cat.title}" and all its cards?`)) { A.data.categories.splice(A.view, 1); A.view = "settings"; changed({ rerender: true, now: true }); } return;
+    case "move-tab": move(A.data.categories, A.view, A.view + d); A.view = Math.max(0, Math.min(A.data.categories.length - 1, A.view + d)); changed({ rerender: true, now: true }); return;
+    case "icon": cat.icon = b.dataset.v; changed({ rerender: true, now: true }); return;
+    case "toggle-item": {
+      if (e.target.closest(".ib")) return;
+      const card = b.closest(".item"), id = card.dataset.id;
+      A.open.has(id) ? A.open.delete(id) : A.open.add(id); card.classList.toggle("open"); return;
+    }
+    case "expand": cat.items.forEach(it => b.dataset.v === "1" ? A.open.add(it.id) : A.open.delete(it.id)); renderEditor(); return;
+    case "add-item": {
+      const it = { id: uid("item"), name: "New item", description: "", images: [], fields: [], offers: [], menu: [], link: { text: "", url: "" }, secondaryLink: { text: "", url: "" } };
+      cat.items.push(it); A.open.add(it.id); changed({ rerender: true, now: true });
+      requestAnimationFrame(() => { const el = $(`.item[data-id="${it.id}"]`); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); const n = $("input", el); n && n.select(); } });
+      return;
+    }
+    case "dup-item": { const c = clone(cat.items[i]); c.id = uid("item"); c.name = (c.name || "") + " (copy)"; cat.items.splice(i + 1, 0, c); A.open.add(c.id); changed({ rerender: true, now: true }); return; }
+    case "del-item": if (confirm(`Delete "${cat.items[i].name || "this item"}"?`)) { cat.items.splice(i, 1); changed({ rerender: true, now: true }); } return;
+    case "move-item": e.stopPropagation(); move(cat.items, i, i + d); changed({ rerender: true, now: true }); return;
+    case "row-add": { const it = getP(b.dataset.p); it[b.dataset.k] = it[b.dataset.k] || []; it[b.dataset.k].push({}); changed({ rerender: true, now: true }); return; }
+    case "row-del": getP(b.dataset.p)[b.dataset.k].splice(i, 1); changed({ rerender: true, now: true }); return;
+    case "row-move": move(getP(b.dataset.p)[b.dataset.k], i, i + d); changed({ rerender: true, now: true }); return;
+    case "img-del": { const it = getP(b.dataset.p); const [p] = it.images.splice(+b.dataset.k, 1); if (A.pending[p]) delete A.pending[p]; changed({ rerender: true, now: true }); return; }
+    case "img-move": move(getP(b.dataset.p).images, +b.dataset.k, +b.dataset.k + d); changed({ rerender: true, now: true }); return;
+    case "img-url": { const u = prompt("Paste an image URL (https://…):"); if (!u) return; if (!/^https:\/\//i.test(u.trim())) return toast("Use an https:// link", "err"); const it = getP(b.dataset.p); (it.images = it.images || []).push(u.trim()); changed({ rerender: true, now: true }); return; }
+    case "logo-reset": A.data.settings.logoUrl = "icons/icon-192.png"; A.data.settings.logoWide = false; changed({ rerender: true, now: true }); return;
+    case "undo": undo(); return;
+    case "preview": document.body.classList.toggle("no-preview", window.innerWidth > 1280 && !document.body.classList.contains("no-preview")); if (window.innerWidth <= 1280) document.body.classList.toggle("force-preview"); return;
+    case "discard": if (confirm("Discard all unsaved changes?")) { A.data = JSON.parse(A.saved); A.pending = {}; renderAll(); changed({ now: true }); } return;
+    case "save": return save();
+    case "logout": if (document.body.classList.contains("is-dirty") && !confirm("You have unsaved changes. Log out anyway?")) return; store.del("nr_gh"); location.reload(); return;
+  }
+});
+
+async function save() {
+  const btn = $("#save-btn"); if (btn.disabled) return;
+  const err = validate(); if (err) return toast(err, "err", 4000);
+  btn.disabled = true; btn.innerHTML = `<span class="ms spin">progress_activity</span>Publishing…`;
+  try {
+    if (await publish()) { A.saved = JSON.stringify(A.data); changed({ rerender: true, now: true }); toast("Published – live in about a minute"); }
+  } catch (e) {
+    toast(e.status === 401 ? "Token expired or revoked – log in again." : e.status === 409 || e.status === 422 ? "Someone published at the same time – try again." : "Publish failed: " + e.message, "err", 5000);
+  } finally { btn.disabled = false; btn.innerHTML = `<span class="ms">cloud_upload</span>Publish`; }
+}
+function validate() {
+  const cats = A.data.categories;
+  if (!cats.some(c => !c.hidden)) return "At least one tab must be visible.";
+  const ids = cats.map(c => c.id); if (new Set(ids).size !== ids.length) return "Two tabs have the same id.";
+  for (const c of cats) for (const it of c.items) {
+    for (const l of [it.link, it.secondaryLink]) if (l && l.url && !/^(https?:|mailto:|tel:|#|[\w./-]+$)/i.test(l.url)) return `"${it.name}": button link must start with https://`;
+  }
+  return "";
+}
+
+document.addEventListener("keydown", e => {
+  if (!A.data) return;
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === "s") { e.preventDefault(); save(); }
+  if (mod && e.key.toLowerCase() === "z" && !e.shiftKey && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); }
+});
+window.addEventListener("beforeunload", e => { if (document.body.classList.contains("is-dirty")) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+async function start(cfg) {
+  A.gh = cfg;
+  const data = await connect();
+  data.settings = data.settings || {}; data.categories = data.categories || [];
+  data.settings.announcement = data.settings.announcement || {}; data.settings.wifi = data.settings.wifi || {}; data.settings.languages = data.settings.languages || ["en"];
+  data.categories.forEach((c, ci) => { c.id = c.id || "tab-" + ci; c.items = c.items || []; c.items.forEach(it => { it.id = it.id || uid("item"); }); });
+  A.data = data; A.saved = JSON.stringify(data);
+  A.view = data.categories.length ? 0 : "settings";
+  $("#login").hidden = true; $("#app").hidden = false;
+  $("#repo-label").textContent = `${cfg.owner}/${cfg.repo} · ${cfg.branch}`;
+  renderAll(); pushHistory(); changedNoHistory();
+  $("#pv").src = "index.html?preview=1";
+}
+$("#login-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const [owner, repo] = $("#repo").value.trim().split("/"), branch = $("#branch").value.trim() || "main", token = $("#token").value.trim();
+  const err = $("#login-err"), btn = $("#login-btn");
+  if (!owner || !repo || !token) { err.textContent = "Fill in repository and token."; return; }
+  btn.disabled = true; btn.innerHTML = `<span class="ms spin">progress_activity</span>Connecting…`; err.textContent = "";
+  try {
+    await start({ owner, repo, branch, token });
+    const cfg = JSON.stringify({ owner, repo, branch, token });
+    store.del("nr_gh"); store.set("nr_gh", cfg, !$("#remember").checked);
+  } catch (ex) {
+    err.textContent = ex.status === 401 ? "Invalid or expired token." : ex.status === 404 ? "Repository or data.json not found (or token has no access)." : ex.message;
+    btn.disabled = false; btn.innerHTML = `<span class="ms">login</span>Open manager`;
+  }
+});
+(async () => {
+  const saved = store.get("nr_gh", true) || store.get("nr_gh");
+  if (!saved) return;
+  try { await start(JSON.parse(saved)); } catch { store.del("nr_gh"); $("#login").hidden = false; $("#app").hidden = true; }
+})();
+})();
+</script>
 </body>
 </html>

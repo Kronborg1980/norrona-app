@@ -1,6 +1,20 @@
 {
   "settings": {
-    "logoUrl": "https://www.smyrilline.com/wp-content/themes/lunnar-smyrilline/images/logo.svg"
+    "appName": "Norröna Onboard",
+    "logoUrl": "icons/icon-192.png",
+    "logoWide": false,
+    "shipTimeZone": "Atlantic/Faroe",
+    "languages": ["en", "da", "de"],
+    "announcement": {
+      "active": true,
+      "tone": "info",
+      "text": "Welcome aboard! Dinner in The Diner is served from 18:00 – book your table at reception.",
+      "i18n": {
+        "da": { "text": "Velkommen om bord! Aftensmad i The Diner serveres fra kl. 18:00 – book bord i receptionen." },
+        "de": { "text": "Willkommen an Bord! Abendessen im Diner ab 18:00 Uhr – Tisch an der Rezeption reservieren." }
+      }
+    },
+    "wifi": { "ssid": "Norrona-Guest", "password": "" }
   },
   "categories": [
     {
@@ -8,18 +22,19 @@
       "title": "Home",
       "icon": "home",
       "type": "home",
+      "i18n": { "da": { "title": "Hjem" }, "de": { "title": "Start" } },
       "items": [
         {
+          "id": "welcome",
           "name": "Welcome Aboard",
           "description": "Relax, explore, and enjoy your journey across the North Atlantic on MS Norröna.",
           "images": [
             "https://www.smyrilline.dk/wp-content/uploads/2025/02/Norrona_2021-3-1600px.jpg"
           ],
-          "fields": [],
-          "offers": [],
-          "menu": [],
-          "link": { "text": "", "url": "" },
-          "secondaryLink": { "text": "", "url": "" }
+          "i18n": {
+            "da": { "name": "Velkommen om bord", "description": "Slap af, gå på opdagelse og nyd rejsen over Nordatlanten med MS Norröna." },
+            "de": { "name": "Willkommen an Bord", "description": "Entspannen, entdecken und die Reise über den Nordatlantik mit der MS Norröna genießen." }
+          }
         }
       ]
     },
@@ -28,45 +43,54 @@
       "title": "Outlets",
       "icon": "storefront",
       "type": "grid",
+      "i18n": { "da": { "title": "Spisesteder" }, "de": { "title": "Gastronomie" } },
       "items": [
         {
           "id": "item-diner",
           "name": "The Diner",
           "description": "Classic meals with a view. Burgers, steaks, and family favorites.",
           "images": [
-            "https://images.unsplash.com/photo-1550547660-d9450f859349?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1200&q=80"
           ],
           "fields": [
-            { "label": "Deck", "value": "6" },
-            { "label": "Lunch", "value": "12:00 - 15:00" },
-            { "label": "Dinner", "value": "18:00 - 21:30" }
+            { "label": "Deck", "value": "6", "i18n": { "da": { "label": "Dæk" }, "de": { "label": "Deck" } } },
+            { "label": "Lunch", "value": "12:00 - 15:00", "i18n": { "da": { "label": "Frokost" }, "de": { "label": "Mittag" } } },
+            { "label": "Dinner", "value": "18:00 - 21:30", "i18n": { "da": { "label": "Aftensmad" }, "de": { "label": "Abendessen" } } }
           ],
           "offers": [
-            { "title": "Family Deal", "description": "2 Adults + 2 Kids Burgers for 450 DKK" }
+            { "title": "Family Deal", "description": "2 adults + 2 kids burgers for 450 DKK",
+              "i18n": { "da": { "title": "Familietilbud", "description": "Burgere til 2 voksne + 2 børn for 450 DKK" }, "de": { "title": "Familienangebot", "description": "Burger für 2 Erwachsene + 2 Kinder für 450 DKK" } } }
           ],
           "menu": [
-            { "name": "Bacon Cheeseburger", "price": "145 DKK", "description": "Served with fries." }
+            { "name": "Bacon Cheeseburger", "price": "145 DKK", "description": "Served with fries.",
+              "i18n": { "da": { "description": "Serveres med pommes frites." }, "de": { "description": "Mit Pommes frites." } } }
           ],
-          "link": { "text": "Book Table", "url": "https://booking.smyrilline.com" },
-          "secondaryLink": { "text": "View PDF Menu", "url": "https://www.smyrilline.com/media/11355/the-diner-menu-2024.pdf" }
+          "link": { "text": "Book Table", "url": "https://booking.smyrilline.com", "i18n": { "da": { "text": "Book bord" }, "de": { "text": "Tisch reservieren" } } },
+          "secondaryLink": { "text": "View PDF Menu", "url": "https://www.smyrilline.com/media/11355/the-diner-menu-2024.pdf", "i18n": { "da": { "text": "Se menukort (PDF)" }, "de": { "text": "Speisekarte (PDF)" } } },
+          "i18n": {
+            "da": { "description": "Klassiske retter med udsigt. Burgere, bøffer og familiefavoritter." },
+            "de": { "description": "Klassische Gerichte mit Aussicht. Burger, Steaks und Familienlieblinge." }
+          }
         },
         {
           "id": "item-shop",
           "name": "Tax Free Shop",
           "description": "Wide selection of perfume, sweets, alcohol and souvenirs.",
           "images": [
-             "https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            "https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?auto=format&fit=crop&w=1200&q=80"
           ],
           "fields": [
-             { "label": "Deck", "value": "5" },
-             { "label": "Opening Hours", "value": "09:00 - 22:00" }
+            { "label": "Deck", "value": "5", "i18n": { "da": { "label": "Dæk" } } },
+            { "label": "Opening Hours", "value": "09:00 - 22:00", "i18n": { "da": { "label": "Åbningstider" }, "de": { "label": "Öffnungszeiten" } } }
           ],
           "offers": [
-             { "title": "Perfume Sale", "description": "Get 20% off all Hugo Boss fragrances today only." }
+            { "title": "Perfume Sale", "description": "20% off all Hugo Boss fragrances today only.",
+              "i18n": { "da": { "title": "Parfumeudsalg", "description": "20% på alle Hugo Boss-dufte – kun i dag." }, "de": { "title": "Parfum-Aktion", "description": "Heute 20% auf alle Hugo-Boss-Düfte." } } }
           ],
-          "menu": [],
-          "link": { "text": "View Offers Catalog", "url": "#" },
-          "secondaryLink": { "text": "", "url": "" }
+          "i18n": {
+            "da": { "description": "Stort udvalg af parfume, slik, spiritus og souvenirs." },
+            "de": { "description": "Große Auswahl an Parfum, Süßwaren, Alkohol und Souvenirs." }
+          }
         }
       ]
     },
@@ -75,56 +99,50 @@
       "title": "Entertainment",
       "icon": "theaters",
       "type": "grid",
+      "i18n": { "da": { "title": "Underholdning" }, "de": { "title": "Unterhaltung" } },
       "items": [
         {
           "id": "item-cinema",
           "name": "Norröna Cinema",
           "description": "Catch the latest movies on Deck 5. Tickets available at reception.",
           "images": [
-            "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=80"
           ],
-          "trailerUrl": "",
           "fields": [
-            { "label": "Deck", "value": "5" }
+            { "label": "Deck", "value": "5", "i18n": { "da": { "label": "Dæk" } } }
           ],
-          "offers": [],
           "menu": [
-            { 
-              "name": "Kung Fu Panda 4", 
-              "price": "14:00", 
-              "description": "Animation | 1h 34m", 
-              "trailerUrl": "https://www.youtube.com/watch?v=_inKs4eeHiI" 
-            },
-            { 
-              "name": "Dune: Part Two", 
-              "price": "20:00", 
-              "description": "Sci-Fi/Adventure | 2h 46m", 
-              "trailerUrl": "https://www.youtube.com/watch?v=Way9Dexny3w" 
-            }
+            { "name": "Kung Fu Panda 4", "price": "14:00", "description": "Animation | 1h 34m", "trailerUrl": "https://www.youtube.com/watch?v=_inKs4eeHiI" },
+            { "name": "Dune: Part Two", "price": "20:00", "description": "Sci-Fi/Adventure | 2h 46m", "trailerUrl": "https://www.youtube.com/watch?v=Way9Dexny3w" }
           ],
-          "link": { "text": "", "url": "" },
-          "secondaryLink": { "text": "Full Schedule", "url": "#" }
+          "i18n": {
+            "da": { "name": "Norröna Biograf", "description": "Se de nyeste film på dæk 5. Billetter fås i receptionen." },
+            "de": { "name": "Norröna Kino", "description": "Die neuesten Filme auf Deck 5. Tickets an der Rezeption." }
+          }
         },
         {
           "id": "item-hottubs",
           "name": "Hot Tubs",
           "description": "Relax in our outdoor hot tubs with a stunning view of the wake.",
           "images": [
-            "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1200&q=80"
           ],
           "fields": [
-             { "label": "Deck", "value": "7" }
+            { "label": "Deck", "value": "7", "i18n": { "da": { "label": "Dæk" } } }
           ],
-          "menu": [],
-          "link": { "text": "Book Now", "url": "#" }
+          "i18n": {
+            "da": { "name": "Udendørs spabade", "description": "Slap af i vores udendørs spabade med udsigt over kølvandet." },
+            "de": { "name": "Whirlpools", "description": "Entspannen Sie in unseren Außen-Whirlpools mit Blick aufs Kielwasser." }
+          }
         }
       ]
     },
     {
       "id": "voyage",
-      "title": "Voyage Info",
+      "title": "Voyage",
       "icon": "explore",
       "type": "voyage",
+      "i18n": { "da": { "title": "Rejsen" }, "de": { "title": "Reise" } },
       "items": []
     }
   ]
